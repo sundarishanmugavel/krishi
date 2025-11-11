@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>KrishiLease</title>
+    <style>
+        body { 
+            font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif ; 
+            margin:0; 
+            background-color: #f0f0f0; 
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header { 
+            background:linear-gradient(to bottom,rgb(7, 112, 241),rgb(109, 39, 202),rgb(153, 7, 143)); 
+            color:#f4f0f0; 
+            text-align:center; 
+            padding:15px;
+            border-radius:0 0 10px 10px ; 
+        }
+        .container { 
+            padding:20px; 
+            flex-grow: 1;
+        }
+        .card { 
+            background:#fff; 
+            border-radius:10px; 
+            padding:15px; 
+            margin:15px auto;
+            max-width: 600px;
+            box-shadow:0 2px 6px rgba(0,0,0,0.2); 
+            text-align:center; 
+        }
+        button { 
+            padding:10px 20px; 
+            border:none; 
+            background:rgb(77, 156, 216); 
+            color:#f6f3f3;
+            border-radius:5px; 
+            cursor:pointer; 
+            margin:10px; 
+        }
+        button:hover { 
+            background:#53b4ed; 
+            color: #f6f4f4;
+        }
+        img { 
+            max-width:300px;
+            height: 300px;
+            border-radius:10px; 
+            margin-top:10px; 
+        }
+        #home-page-image {
+            width: 800px;
+            height: 300px;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        footer {
+            background: #f0f0f0;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin-top: auto;
+        }
+        .lang-buttons button {
+            background: #04076b;
+            margin: 0 5px;
+            color: rgb(255, 255, 255);
+            font-weight: 550;
+            padding: 10px 20px;
+        }
+        .lang-buttons button:hover {
+            background: #2a81e4;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 id="siteTitle">KrishiLease</h1>
+</header>
+
+<div class="container" id="app"></div>
+
+<footer>
+    <div class="lang-buttons">
+        <button onclick="setLanguage('en')">English</button>
+        <button onclick="setLanguage('ta')">தமிழ்</button>
+    </div>
+</footer>
+
+<script>
+    let lang = 'en';
+    let currentPage = 'home';
+    let currentParams = [];
+
+    const text = {
+        en: {
+            welcome: "Welcome to KrishiLease",
+            desc: "Here, you can easily check which farm equipment is available at the custom hiring centers in your district.",
+            continue: "Continue",
+            selectDistrict: "Select District",
+            viewCenters: "View Centers",
+            viewEquipment: "View Equipment",
+            back: "⬅ Back",
+            address: "Address",
+            contact: "Contact",
+            availableEquipment: "Available Equipment",
+            equipmentDetails: "Equipment Details",
+            block: "Block",
+            viewOnMap: "View on Map",
+            noEquipment: "No specific equipment details are available for this center. Please contact them directly for more information."
+        },
+        ta: {
+            welcome: "கிரிஷிலீஸ் போர்டலுக்கு வரவேற்கிறோம்",
+            desc: "உங்கள் மாவட்டத்தில் உள்ள வாடகை மையங்களில் என்னென்ன விவசாய உபகரணங்கள் உள்ளன என்பதை இங்கு எளிதாகப் பார்க்கலாம்.",
+            continue: "தொடரவும்",
+            selectDistrict: "மாவட்டத்தைத் தேர்ந்தெடுக்கவும்",
+            viewCenters: "மையங்களைப் பார்வையிட",
+            viewEquipment: "உபகரணங்களைப் பார்வையிட",
+            back: "⬅ பின் செல்ல",
+            address: "முகவரி",
+            contact: "தொடர்பு",
+            availableEquipment: "கிடைக்கும் உபகரணங்கள்",
+            equipmentDetails: "உபகரண விவரங்கள்",
+            block: "வட்டாரம்",
+            viewOnMap: "வரைபடத்தில் பார்க்க",
+            noEquipment: "இந்த மையத்தில் குறிப்பிட்ட உபகரணங்கள் குறித்த விவரங்கள் இல்லை. கூடுதல் தகவல்களுக்கு அவர்களை நேரடியாகத் தொடர்பு கொள்ளவும்."
+        }
+    };
+
+    const data = {
+        Ramanathapuram: {
+            ta: "ராமநாதபுரம்",
+            centers: {
+                "P. Ponnusamy Custom Hiring Centre": {
+                    en: "P. Ponnusamy Custom Hiring Centre",
+                    ta: "P. பொன்னுசாமி வாடகை மையம்",
+                    block: { en: "Mudukulathur Taluk", ta: "முதுகுளத்தூர் வட்டாரம்" },
+                    address: { en: "Selvanayaga Puram, Muthukulathur Taluk, Ramanathapuram.", ta: "செல்வனாயகபுரம், முதுகுளத்தூர் வட்டம், ராமநாதபுரம்." },
+                    contact: { en: "9865940433", ta: "9865940433" },
+                    equipment: []
+                },
+                "Krishi Vigyan Kendra (KVK)": {
+                    en: "Krishi Vigyan Kendra (KVK)",
+                    ta: "கிரிஷி விக்யான் கேந்திரா (KVK)",
+                    block: { en: "Ramanathapuram", ta: "ராமநாதபுரம்" },
+                    address: { en: "ICAR – Krishi Vigyan Kendra, Kuyavankudi farm, Sathankulam Post, Ramanathapuram – 623536.", ta: "ICAR – கிரிஷி விக்யான் கேந்திரா, குயவன்குடி பண்ணை, சாத்தன்குளம் அஞ்சல், ராமநாதபுரம் – 623536." },
+                    contact: { en: "0422-6611522", ta: "0422-6611522" },
+                    equipment: [
+                        { name: { en: "Tractors", ta: "டிராக்டர்கள்" }, details: { en: "Tractors are available for hire.", ta: "டிராக்டர்கள் வாடகைக்குக் கிடைக்கின்றன." }, img: "img1.webp" },
+                        { name: { en: "Puddlers", ta: "பட்லர்கள்" }, details: { en: "Puddlers are available for hire.", ta: "பட்லர்கள் வாடகைக்குக் கிடைக்கின்றன." }, img: "img4.webp" },
+                        { name: { en: "Power tillers", ta: "பவர் டில்லர்கள்" }, details: { en: "Power tillers are available for hire.", ta: "பவர் டில்லர்கள் வாடகைக்குக் கிடைக்கின்றன." }, img: "download.webp" },
+                        { name: { en: "Tractor-operated leveler", ta: "டிராக்டர் மூலம் இயக்கப்படும் லெவலர்" }, details: { en: "Tractor-operated levelers are available for hire.", ta: "டிராக்டர் மூலம் இயக்கப்படும் லெவலர்கள் வாடகைக்குக் கிடைக்கின்றன." }, img: "OIP.webp" },
+                        { name: { en: "Power and mini weeders", ta: "பவர் மற்றும் மினி வீடர்கள்" }, details: { en: "Power and mini weeders are available for hire.", ta: "பவர் மற்றும் மினி வீடர்கள் வாடகைக்குக் கிடைக்கின்றன." }, img: "1500-watt-pro-weeder-1000x1000.webp" },
+                        { name: { en: "Various drills and ploughs", ta: "பல்வேறு ட்ரில்லர்கள் மற்றும் கலப்பைகள்" }, details: { en: "Various drills and ploughs are available for hire.", ta: "பல்வேறு ட்ரில்லர்கள் மற்றும் கலப்பைகள் வாடகைக்குக் கிடைக்கின்றன." }, img: "plough.webp" },
+                        { name: { en: "Tractor-drawn fertilizer-cum-seed drills", ta: "டிராக்டரால் இழுக்கப்படும் உரம்-மற்றும்-விதை ட்ரில்லர்கள்" }, details: { en: "Tractor-drawn fertilizer-cum-seed drills are available for hire.", ta: "டிராக்டரால் இழுக்கப்படும் உரம்-மற்றும்-விதை ட்ரில்லர்கள் வாடகைக்குக் கிடைக்கின்றன." }, img: "OIP (1).webp" },
+                    ]
+                },
+                "Kayambu Agricultural Machinery": {
+                    en: "Kayambu Agricultural Machinery",
+                    ta: "கயம்பு வேளாண் இயந்திரங்கள்",
+                    block: { en: "Kamuthi Block", ta: "கமுதி வட்டாரம்" },
+                    address: { en: "Veepankurichi, Achankulam, Kamuthi block, Ramanathapuram – 623601.", ta: "வீப்பன்குறிச்சி, அச்சங்குளம், கமுதி வட்டாரம், ராமநாதபுரம் – 623601." },
+                    contact: { en: "9943649995", ta: "9943649995" },
+                    equipment: [
+                        { name: { en: "9 Tyne Spring Cultivator", ta: "9 டைன் ஸ்பிரிங் கல்டிவேட்டர்" }, details: { en: "A cultivator with 9 spring-loaded tynes.", ta: "9 ஸ்பிரிங்-லோடட் டைன்களுடன் கூடிய கல்டிவேட்டர்." }, img: "9 tyre.webp" },
+                        { name: { en: "5 Tyne Duck Foot Cultivator", ta: "5 டைன் டக் ஃபூட் கல்டிவேட்டர்" }, details: { en: "A cultivator with 5 duck foot tynes.", ta: "5 டக் ஃபூட் டைன்களுடன் கூடிய கல்டிவேட்டர்." }, img: "5 tec.jpg" }
+                    ]
+                },
+                "Ramanathapuram Farmers Producer Company Limited": {
+                    en: "Ramanathapuram Farmers Producer Company Limited",
+                    ta: "ராமநாதபுரம் விவசாயிகள் உற்பத்தியாளர் நிறுவனம் லிமிடெட்",
+                    block: { en: "Kamuthi Block", ta: "கமுதி வட்டாரம்" },
+                    address: { en: "2/143-2, Thimmanathapuram, Kamuthi TK, Ramanathapuram, DT, Thimmanathapuram, Tamil Nadu 623115.", ta: "2/143-2, திம்மநாதபுரம், கமுதி வட்டம், ராமநாதபுரம், திம்மநாதபுரம், தமிழ்நாடு 623115." },
+                    contact: { en: "9865648805", ta: "9865648805" },
+                    equipment: []
+                },
+                "Abiramam Post Hiring Centre": {
+                    en: "Abiramam Post Hiring Centre",
+                    ta: "அபிராமம் அஞ்சல் வாடகை மையம்",
+                    block: { en: "Kamuthi Block", ta: "கமுதி வட்டாரம்" },
+                    address: { en: "1/94, Pallapachery, Abiramam Post, Kamuthi, Ramanathapuram District – 623601.", ta: "1/94, பல்லாச்சேரி, அபிராமம் அஞ்சல், கமுதி, ராமநாதபுரம் மாவட்டம் – 623601." },
+                    contact: { en: "8098622513", ta: "8098622513" },
+                    equipment: []
+                }
+            }
+        },
+        Virudhunagar: {
+            ta: "விருதுநகர்",
+            centers: {
+                "S.R.Murugarajan, Srivilliputhur": {
+                    en: "S.R.Murugarajan, Srivilliputhur",
+                    ta: "எஸ்.ஆர்.முருகராஜன், ஸ்ரீவில்லிபுத்தூர்",
+                    block: { en: "Srivilliputhur", ta: "ஸ்ரீவில்லிபுத்தூர்" },
+                    address: { en: "38 A, Koonan Kulam Nadu St, Venketeswarapuram, Srivilliputhur", ta: "38 ஏ, கூனன் குளம் நாடு தெரு, வெங்கடேஷ்வரபுரம், ஸ்ரீவில்லிபுத்தூர்" },
+                    contact: { en: "9944460579", ta: "9944460579" },
+                    equipment: [
+                        { name: { en: "Mahindra & Mahindra 4 Row Rice planter", ta: "மஹிந்திரா & மஹிந்திரா 4 வரிசை அரிசி நடவு இயந்திரம்" }, details: { en: "Mahindra & Mahindra 4 Row Rice planter (Walk behind) available.", ta: "மஹிந்திரா & மஹிந்திரா 4 வரிசை அரிசி நடவு இயந்திரம் (பின்னால் நடந்து செல்லும் வகை) உள்ளது." }, img: "mahin.jpg" },
+                        { name: { en: "Mahindra Yuvaraj Rotary Tiller", ta: "மஹிந்திரா யுவராஜ் ரொட்டரி டில்லர்" }, details: { en: "Mahindra Yuvaraj Rotary Tiller is available.", ta: "மஹிந்திரா யுவராஜ் ரொட்டரி டில்லர் உள்ளது." }, img: "mahaaa.webp" },
+                        { name: { en: "Mahindra Yuvaraj Cultivator (5 tyne rigid)", ta: "மஹிந்திரா யுவராஜ் கல்டிவேட்டர் (5 டைன் ரிக்ட்)" }, details: { en: "Mahindra Yuvaraj Cultivator (5 tyne rigid) available.", ta: "மஹிந்திரா யுவராஜ் கல்டிவேட்டர் (5 டைன் ரிக்ட்) உள்ளது." }, img: "culti.webp" },
+                        { name: { en: "Mahindra Yuvaraj Mould board plough (2 Furrow)", ta: "மஹிந்திரா யுவராஜ் மோல்ட் போர்டு கலப்பை (2 ஃபரோ)" }, details: { en: "Mahindra Yuvaraj Mould board plough (2 Furrow) is available.", ta: "மஹிந்திரா யுவராஜ் மோல்ட் போர்டு கலப்பை (2 ஃபரோ) உள்ளது." }, img: "ploughh.webp" },
+                        { name: { en: "Mahindra & Mahindra Rigid nine tyne cultivator (RTG3209)", ta: "மஹிந்திரா & மஹிந்திரா ரிக்ட் ஒன்பது டைன் கல்டிவேட்டர் (RTG3209)" }, details: { en: "Mahindra & Mahindra Rigid nine tyne cultivator (RTG3209) is available.", ta: "மஹிந்திரா & மஹிந்திரா ரிக்ட் ஒன்பது டைன் கல்டிவேட்டர் (RTG3209) உள்ளது." }, img: "tyne.png" }
+                    ]
+                },
+                "G.Perumal, Srivilliputhur": {
+                    en: "G.Perumal, Srivilliputhur",
+                    ta: "ஜி.பெருமாள், ஸ்ரீவில்லிபுத்தூர்",
+                    block: { en: "Srivilliputhur", ta: "ஸ்ரீவில்லிபுத்தூர்" },
+                    address: { en: "2/181, East street, T.Managaseri, Malli (PO), Srivilliputtur Taluk.", ta: "2/181, கிழக்கு தெரு, டி.மங்காசேரி, மல்லி (அஞ்சல்), ஸ்ரீவில்லிபுத்தூர் வட்டம்." },
+                    contact: { en: "9578793525", ta: "9578793525" },
+                    equipment: [
+                        { name: { en: "TAFE MF 241 DI", ta: "டாஃபே MF 241 DI" }, details: { en: "TAFE MF 241 DI (PTO HP 38.5) is available.", ta: "டாஃபே MF 241 DI (PTO HP 38.5) உள்ளது." }, img: "masse.jpg" },
+                        { name: { en: "TAFE MF 5245 DI Planetary plus VI", ta: "டாஃபே MF 5245 DI பிளானட்டரி பிளஸ் VI" }, details: { en: "TAFE MF 5245 DI Planetary plus VI (PTO HP 42.4) is available.", ta: "டாஃபே MF 5245 DI பிளானட்டரி பிளஸ் VI (PTO HP 42.4) உள்ளது." }, img: "tafe2.jpg" },
+                        { name: { en: "Dharanee Agrovatoar DA 42 MSG", ta: "தரணீ அக்ரோவேட்டர் DA 42 MSG" }, details: { en: "Dharanee Agrovatoar DA 42 MSG (Chain drive) is available.", ta: "தரணீ அக்ரோவேட்டர் DA 42 MSG (சங்கிலி இயக்கி) உள்ளது." }, img: "dhara.jpg" },
+                        { name: { en: "Dharanee Five tyne rigid arrow type cultivator", ta: "தரணீ ஐந்து டைன் ரிக்ட் அம்பு வகை கல்டிவேட்டர்" }, details: { en: "Dharanee Five tyne rigid arrow type cultivator is available.", ta: "தரணீ ஐந்து டைன் ரிக்ட் அம்பு வகை கல்டிவேட்டர் உள்ளது." }, img: "dhara2.jpg" },
+                        { name: { en: "Dharanee Sprin loaded nine tyne rigid cultivator", ta: "தரணீ ஸ்பிரிங் லோடட் ஒன்பது டைன் ரிக்ட் கல்டிவேட்டர்" }, details: { en: "Dharanee Sprin loaded nine tyne rigid cultivator is available.", ta: "தரணீ ஸ்பிரிங் லோடட் ஒன்பது டைன் ரிக்ட் கல்டிவேட்டர் உள்ளது." }, img: "dhara3.webp" }
+                    ]
+                }
+            }
+        }
+    };
+
+    const app = document.getElementById("app");
+    const homepageImage = "https://tse1.mm.bing.net/th/id/OIP.rjAgoJa04w0NA4g6Ydq0DQHaGl?rs=1&pid=ImgDetMain&o=7&rm=3";
+
+    function setLanguage(selected) {
+        lang = selected;
+        // Check the current page and re-render it with the new language
+        if (currentPage === 'home') {
+            showHome();
+        } else if (currentPage === 'districts') {
+            showDistricts();
+        } else if (currentPage === 'centers') {
+            showCenters(currentParams[0]);
+        } else if (currentPage === 'equipment') {
+            showEquipment(currentParams[0], currentParams[1]);
+        }
+    }
+
+    function showHome() {
+        currentPage = 'home';
+        currentParams = [];
+        app.innerHTML = `
+            <div class="card">
+                <img id="home-page-image" src="${homepageImage}" alt="Agriculture related image"/>
+                <h2>${text[lang].welcome}</h2>
+                <p>${text[lang].desc}</p>
+                <button onclick="showDistricts()">${text[lang].continue}</button>
+            </div>
+        `;
+    }
+
+    function showDistricts() {
+        currentPage = 'districts';
+        currentParams = [];
+        app.innerHTML = `<h2>${text[lang].selectDistrict}</h2>`;
+        for (let district in data) {
+            let districtName = lang === 'ta' ? data[district].ta : district;
+            app.innerHTML += `
+                <div class="card">
+                    <h3>${districtName}</h3>
+                    <button onclick="showCenters('${district}')">${text[lang].viewCenters}</button>
+                </div>
+            `;
+        }
+    }
+
+    function showCenters(district) {
+        currentPage = 'centers';
+        currentParams = [district];
+        app.innerHTML = `<h2>${text[lang].viewCenters}</h2>`;
+        
+        const centersWithEquipment = [];
+        const centersWithoutEquipment = [];
+
+        for (let center in data[district].centers) {
+            if (data[district].centers[center].equipment.length > 0) {
+                centersWithEquipment.push(center);
+            } else {
+                centersWithoutEquipment.push(center);
+            }
+        }
+
+        const sortedCenters = centersWithEquipment.concat(centersWithoutEquipment);
+
+        sortedCenters.forEach(center => {
+            const centerInfo = data[district].centers[center];
+            const centerName = lang === 'ta' ? centerInfo.ta : center;
+            const block = lang === 'ta' ? centerInfo.block.ta : centerInfo.block.en;
+            const address = lang === 'ta' ? centerInfo.address.ta : centerInfo.address.en;
+            const contact = lang === 'ta' ? centerInfo.contact.ta : centerInfo.contact.en;
+            
+            app.innerHTML += `
+                <div class="card">
+                    <h3>${centerName}</h3>
+                    <p><strong>${text[lang].address}:</strong> ${address}</p>
+                    <p><strong>${text[lang].contact}:</strong> ${contact}</p>
+                    <p><strong>${text[lang].block}:</strong> ${block}</p>
+                    <button onclick="showEquipment('${district}', '${center}')">${text[lang].viewEquipment}</button>
+                    <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}" target="_blank">
+                        <button>${text[lang].viewOnMap}</button>
+                    </a>
+                </div>
+            `;
+        });
+        
+        app.innerHTML += `<button onclick="showDistricts()">${text[lang].back}</button>`;
+    }
+
+    function showEquipment(district, center) {
+        currentPage = 'equipment';
+        currentParams = [district, center];
+        app.innerHTML = `<h2>${text[lang].availableEquipment}</h2>`;
+        const equipment = data[district].centers[center].equipment;
+
+        if (equipment.length > 0) {
+            equipment.forEach(eq => {
+                const equipmentName = eq.name[lang];
+                const equipmentDetails = eq.details[lang];
+                const imageUrl = eq.img ? eq.img : 'placeholder.jpg';
+                
+                app.innerHTML += `
+                    <div class="card">
+                        <h3>${equipmentName}</h3>
+                        <img src="${imageUrl}" alt="${eq.name.en}"/>
+                        <p>${equipmentDetails}</p>
+                    </div>
+                `;
+            });
+        } else {
+            app.innerHTML += `<div class="card"><p>${text[lang].noEquipment}</p></div>`;
+        }
+        
+        app.innerHTML += `<button onclick="showCenters('${district}')">${text[lang].back}</button>`;
+    }
+
+    showHome();
+</script>
+
+</body>
+</html>
